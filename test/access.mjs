@@ -1,16 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { API, isPost, loadPosts, splitTitle, request } from '../assets/data.js';
+import { identifyRepository, REPOSITORY_ID, API, isPost, loadPosts, splitTitle, request } from '../assets/data.js';
+
+const fakeRepo = {id:REPOSITORY_ID, full_name:'example-owner/blog',
+  owner:{id:42,login:'example-owner',type:'User'}};
+
+test('only accept ownership data for the configured repository', async t => {
+  const mock = t.mock.method(globalThis, 'fetch', async () => Response.json({...fakeRepo,id:0}));
+  await assert.rejects(identifyRepository(), /verify/);
+  mock.mock.mockImplementation(async (url, options) => {
+    assert.equal(url.href, 'https://api.github.com/repositories/' + REPOSITORY_ID);
+    assert.equal(options.headers.Authorization, undefined);
+    return Response.json(fakeRepo);
+  });
+  await identifyRepository();
+  assert.equal(API, 'https://api.github.com/repos/example-owner/blog');
+});
 
 const sample = {
-  user: {id:194075336, login:'S1renn'}, author_association:'OWNER',
-  repository_url:API, labels:[{name:'post'}], state:'open', number:2
+  user: {id:42, login:'example-owner'}, author_association:'OWNER',
+  repository_url:'https://api.github.com/repos/example-owner/blog', labels:[{name:'post'}], state:'open', number:2
 };
 
 test('only owner-authored, labelled, non-PR issues are posts', () => {
   assert.equal(isPost(sample),true);
   for (const change of [
-    {user:{login:'S1renn', id:12}}, {author_association:'MEMBER'}, {number:1},
+    {user:{login:'example-owner', id:12}}, {author_association:'MEMBER'}, {number:1},
     {labels:[]}, {labels:null}, {pull_request:{}}, {repository_url:API+'2'}, {state:'draft'}
   ]) assert.ok(!isPost({...sample,...change}));
 });
@@ -29,7 +44,7 @@ test('check results even when the API ignores filters, including later pages', a
 test('reject unrelated endpoints before sending any request', async t => {
   const network = t.mock.method(globalThis,'fetch');
   await assert.rejects(request('https://example.org/'), /Invalid/);
-  await assert.rejects(request('/repos/S1renn/example'), /Invalid/);
+  await assert.rejects(request('/repos/example-owner/example'), /Invalid/);
   assert.equal(network.mock.callCount(),0);
 });
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src https://api.github.com; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow">
-<title>Post manager · S1renn</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<title>Post manager · Logbook</title>
 <link rel="icon" href="../assets/logo.svg">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="./admin.css">
@@ -14,16 +14,16 @@
 </head>
 <body>
 <nav class="wrap nav" aria-label="Admin navigation">
-  <a class="brand" href="../"><img width="31" height="31" src="../assets/logo.svg" alt="">S1renn</a>
+  <a class="brand" href="../"><img width="31" height="31" src="../assets/logo.svg" alt="">Logbook</a>
   <a href="../" class="back"><span data-icon="back"></span>Back to blog</a>
   <button type="button" class="admin-link" id="logout" hidden>Sign out</button>
 </nav>
 <main class="wrap">
   <section id="signin">
     <div class="intro">
-      <div class="kicker">S1RENN <span>/</span> STUDIO</div>
+      <div class="kicker">LOGBOOK <span>/</span> STUDIO</div>
       <h1>Post manager</h1>
-      <p>Only S1renn can publish posts.<br>Have a question? Sign the <a href="../#guestbook">guestbook</a>.</p>
+      <p>Only the site owner can publish posts.<br>Have a question? Sign the <a href="../#guestbook">guestbook</a>.</p>
       <div class="native">
         <h2>Write on GitHub</h2>
         <p>Sign in to GitHub and use <code>[Category] Title</code> for the issue title. Drag images into the editor, keep the <code>post</code> label, and click <b>Create</b> to publish.</p>
@@ -39,14 +39,14 @@
       <p>Write in Markdown, preview changes, and manage posts here.</p>
       <form id="login" autocomplete="off">
         <label for="key">Fine-grained GitHub token</label>
-        <input id="key" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none" required>
-        <button id="enter" type="submit" class="btn primary">Sign in<span data-icon="right"></span></button>
+        <input id="key" disabled type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none" required>
+        <button id="enter" disabled type="submit" class="btn primary">Sign in<span data-icon="right"></span></button>
       </form>
       <div id="login-result" class="error" role="alert"></div>
       <details>
         <summary>How to create a token</summary>
         <ol>
-          <li>Sign in as S1renn and open <a href="https://github.com/settings/personal-access-tokens/new?name=S1renn+blog&amp;target_name=S1renn&amp;expires_in=30&amp;issues=write" target="_blank" rel="noopener noreferrer">GitHub token settings <span data-icon="up"></span></a>.</li>
+          <li>Sign in as the repository owner and open <a href="https://github.com/settings/personal-access-tokens/new?name=Blog+editor&amp;expires_in=30&amp;issues=write" target="_blank" rel="noopener noreferrer">GitHub token settings <span data-icon="up"></span></a>.</li>
           <li>Choose <b>Only select repositories</b> and select just <b>blog</b>.</li>
           <li>Under Permissions, set <b>Issues</b> to <b>Read and write</b>. Keep the default read-only Metadata permission.</li>
           <li>Click <b>Generate token</b> and paste it only into the sign-in field on your own site. Never share it in chats, posts, or comments.</li>
@@ -58,7 +58,7 @@
 
   <section id="studio" hidden>
     <div class="studio-title">
-      <div><div class="kicker">S1RENN <span>/</span> STUDIO</div><h1 id="mode">Write a post</h1></div>
+      <div><div class="kicker">LOGBOOK <span>/</span> STUDIO</div><h1 id="mode">Write a post</h1></div>
       <button type="button" id="new" class="btn"><span data-icon="plus"></span>New post</button>
     </div>
     <form id="compose">
@@ -91,7 +91,7 @@
     <div id="result" role="status" aria-live="polite"></div>
     <div class="toolbar">
       <h2>Your posts</h2>
-      <a class="text-btn" href="https://github.com/S1renn/blog/issues/1" target="_blank" rel="noopener noreferrer">Manage guestbook<span data-icon="up"></span></a>
+      <a class="text-btn" id="manage-book" target="_blank" rel="noopener noreferrer">Manage guestbook<span data-icon="up"></span></a>
     </div>
     <div id="manage"></div>
     <p class="hint">Unpublishing hides a post from the blog. The original and its comments stay public on GitHub, and you can republish at any time. To delete a post permanently, open its GitHub issue and choose Delete issue in the sidebar.</p>
@@ -99,7 +99,7 @@
 </main>
 <dialog id="picture">
   <h2>Insert image</h2>
-  <p>Paste an image URL or the image markup from GitHub. To upload a local file, drag it into the <a href="https://github.com/S1renn/blog/issues/new" target="_blank" rel="noopener noreferrer">GitHub editor <span data-icon="up"></span></a>. Once the upload finishes, copy the generated markup here. You can close the draft issue without submitting it.</p>
+  <p>Paste an image URL or the image markup from GitHub. To upload a local file, drag it into the <a id="asset-draft" target="_blank" rel="noopener noreferrer">GitHub editor <span data-icon="up"></span></a>. Once the upload finishes, copy the generated markup here. You can close the draft issue without submitting it.</p>
   <input id="address" type="text" aria-label="Image URL or markup" placeholder="https://… or ![Alt text](…)" autocomplete="off">
   <div class="error" id="image-error" role="alert"></div>
   <div class="actions">
@@ -107,6 +107,6 @@
     <button type="button" class="btn primary" id="insert">Insert image</button>
   </div>
 </dialog>
-<footer class="wrap foot"><span>© S1renn</span><a href="../#guestbook">Guestbook<span data-icon="up"></span></a></footer>
+<footer class="wrap foot"><span>© Logbook</span><a href="../#guestbook">Guestbook<span data-icon="up"></span></a></footer>
 </body>
 </html>

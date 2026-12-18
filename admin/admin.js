@@ -1,9 +1,16 @@
-import {OWNER, WEB, NEW_POST, PUBLIC_LIST, splitTitle, isPost, request, loadPosts} from '../assets/data.js';
+import {identifyRepository, OWNER, WEB, NEW_POST, PUBLIC_LIST, splitTitle, isPost, request, loadPosts} from '../assets/data.js';
 import {el, $, icon} from '../assets/ui.js';
 import {markdown} from '../assets/render.js';
 
-$('#native-new').href = NEW_POST;
-$('#native-all').href = PUBLIC_LIST;
+identifyRepository().then(() => {
+  $('#native-new').href = NEW_POST;
+  $('#native-all').href = PUBLIC_LIST;
+  $('#manage-book').href = WEB + '/issues/1';
+  $('#asset-draft').href = WEB + '/issues/new';
+  $('#enter').disabled = $('#key').disabled = false;
+}).catch(err => {
+  $('#login-result').textContent = err.message + ' Reload to retry.';
+});
 const title = $('#title'), tag = $('#tag'), body = $('#body');
 const form = $('#compose'), result = $('#result'), login = $('#login');
 let session = null, entries = [], editing = null, dirty = false, busy = false;

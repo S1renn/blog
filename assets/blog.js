@@ -1,4 +1,4 @@
-import {OWNER, WEB, GUESTBOOK, PUBLIC_LIST, splitTitle, loadPosts, request, date} from './data.js';
+import {identifyRepository, OWNER, WEB, GUESTBOOK, PUBLIC_LIST, splitTitle, loadPosts, request, date} from './data.js';
 import {$, el, icon} from './ui.js';
 import {markdown} from './render.js';
 
@@ -61,15 +61,16 @@ function loadError(target, err, link) {
   retry.onclick = () => route();
   const go = el('a','text-btn','View on GitHub');
   go.append(icon('up'));
-  go.href = link;
-  notice.append(retry, go);
+  if (link) go.href = link;
+  notice.append(retry);
+  if (link) notice.append(go);
   target.replaceChildren(notice);
 }
 
 function showArticle(issue) {
   const story = $('#story');
   const {tag, title} = splitTitle(issue.title);
-  document.title = title + ' · S1renn';
+  document.title = title + ' · Logbook';
   const meta = el('div','meta');
   meta.append(el('span','tag',tag), el('time','date',date(issue.created_at)));
   const content = el('article','prose');
@@ -79,10 +80,9 @@ function showArticle(issue) {
 
 function message(comment) {
   const row = el('article','message');
-  const name = comment.user?.login || 'Deleted user';
+  const name = comment.user?.id === OWNER ? 'Author' : (comment.user?.login || 'Deleted user');
   const author = el('div','by');
   author.append(el('strong','',name));
-  if (comment.user?.id === OWNER) author.append(el('span','tag','Author'));
   const permalink = el('a','date',date(comment.created_at));
   permalink.href = WEB + '/issues/' + thread + '#issuecomment-' + comment.id;
   permalink.target = '_blank';
@@ -127,6 +127,7 @@ async function comments(next = 1) {
 
 function discuss(number) {
   thread = number;
+  $('#comment-link').hidden = $('.comment-nav').hidden = false;
   const general = number === GUESTBOOK;
   $('#discussion').hidden = false;
   $('#discussion').classList.toggle('guestbook',general);
@@ -150,9 +151,23 @@ async function route() {
   $('#discussion').hidden = true;
   $('#journal-nav').setAttribute('aria-current',book ? 'false':'page');
   $('#book-nav').setAttribute('aria-current',book ? 'page':'false');
-  document.title = (book ? 'Guestbook' : 'Engineering notes') + ' · S1renn';
+  document.title = (book ? 'Guestbook' : 'Engineering notes') + ' · Logbook';
   if (hash !== '#log') window.scrollTo(0,0);
-  if (book) return discuss(GUESTBOOK);
+  if (book) {
+    $('#discussion').hidden = false;
+    $('#discussion').classList.add('guestbook');
+    $('#discussion-title').textContent = 'Guestbook';
+    $('#invitation').textContent = '';
+    $('#comment-link').hidden = $('.comment-nav').hidden = true;
+    messages.replaceChildren(el('div', 'status', 'Loading messages…'));
+    try {
+      await identifyRepository();
+      if (hash === location.hash) discuss(GUESTBOOK);
+    } catch (err) {
+      if (hash === location.hash) loadError(messages, err);
+    }
+    return;
+  }
   const target = post ? $('#story') : list;
   if (!posts) {
     target.replaceChildren(el('div','status','Loading posts…'));
