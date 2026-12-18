@@ -28,12 +28,12 @@ test('check results even when the API ignores filters, including later pages', a
 
 test('reject unrelated endpoints before sending any request', async t => {
   const network = t.mock.method(globalThis,'fetch');
-  await assert.rejects(request('https://example.org/'), /无效/);
-  await assert.rejects(request('/repos/S1renn/example'), /无效/);
+  await assert.rejects(request('https://example.org/'), /Invalid/);
+  await assert.rejects(request('/repos/S1renn/example'), /Invalid/);
   assert.equal(network.mock.callCount(),0);
 });
 
 test('titles from the GitHub editor work with or without a category', () => {
-  assert.deepEqual(splitTitle('[FPGA] 时钟'), {tag:'FPGA',title:'时钟'});
-  assert.deepEqual(splitTitle('日常'), {tag:'随笔',title:'日常'});
+  assert.deepEqual(splitTitle('[FPGA] Clock signals'), {tag:'FPGA',title:'Clock signals'});
+  assert.deepEqual(splitTitle('A quick update'), {tag:'Notes',title:'A quick update'});
 });

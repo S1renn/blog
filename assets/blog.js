@@ -14,9 +14,9 @@ function drawList() {
   $('#count').textContent = String(seen.length).padStart(2,'0');
   list.replaceChildren();
   if (!seen.length) {
-    const notice = el('div','status',posts.length ? '没有找到相符的日志。' : '还没有公开的日志。');
+    const notice = el('div','status',posts.length ? 'No posts match your filters.' : 'No posts yet.');
     if (posts.length) {
-      const clear = el('button','text-btn','清除筛选');
+      const clear = el('button','text-btn','Clear filters');
       clear.onclick = () => { search.value = category.value = ''; drawList(); };
       notice.append(clear);
     }
@@ -25,8 +25,8 @@ function drawList() {
   }
   for (const item of seen) {
     const {tag, title} = splitTitle(item.title);
-    const type = /verilog|fpga|电路|芯片|硬件/i.test(tag) ? 'chip' :
-                 /^(c|c\+\+|rust|go|嵌入式)$/i.test(tag) ? 'code' :
+    const type = /verilog|fpga|circuit|chip|hardware|digital logic/i.test(tag) ? 'chip' :
+                 /^(c|c\+\+|rust|go|embedded)$/i.test(tag) ? 'code' :
                  /python|linux|shell/i.test(tag) ? 'terminal' : 'file';
     const row = el('a','post-row');
     row.href = '#post/' + item.number;
@@ -57,9 +57,10 @@ function fillCategories() {
 
 function loadError(target, err, link) {
   const notice = el('div', 'status', err.message + ' ');
-  const retry = el('button','text-btn','重试');
+  const retry = el('button','text-btn','Retry');
   retry.onclick = () => route();
-  const go = el('a','text-btn','在 GitHub 查看 ↗');
+  const go = el('a','text-btn','View on GitHub');
+  go.append(icon('up'));
   go.href = link;
   notice.append(retry, go);
   target.replaceChildren(notice);
@@ -78,17 +79,17 @@ function showArticle(issue) {
 
 function message(comment) {
   const row = el('article','message');
-  const name = comment.user?.login || '已注销用户';
+  const name = comment.user?.login || 'Deleted user';
   const author = el('div','by');
   author.append(el('strong','',name));
-  if (comment.user?.id === OWNER) author.append(el('span','tag','作者'));
+  if (comment.user?.id === OWNER) author.append(el('span','tag','Author'));
   const permalink = el('a','date',date(comment.created_at));
   permalink.href = WEB + '/issues/' + thread + '#issuecomment-' + comment.id;
   permalink.target = '_blank';
   permalink.rel = 'noopener noreferrer';
   author.append(permalink);
   // Visitor input never reaches the Markdown/HTML renderer.
-  row.append(author, el('p','reply',comment.body || '在 GitHub 查看这条回复'));
+  row.append(author, el('p','reply',comment.body || 'View this reply on GitHub'));
   return row;
 }
 
@@ -98,7 +99,7 @@ async function comments(next = 1) {
   $('#refresh').disabled = $('#more').disabled = true;
   if (next === 1) {
     $('#more').hidden = true;
-    messages.replaceChildren(el('div','status','正在读取留言…'));
+    messages.replaceChildren(el('div','status',thread === GUESTBOOK ? 'Loading messages…' : 'Loading comments…'));
   }
   try {
     const {value, more} = await request('issues/' + thread + '/comments?per_page=40&page=' + next);
@@ -108,8 +109,8 @@ async function comments(next = 1) {
     messages.querySelector('.load-error')?.remove();
     if (!value.length && next === 1) {
       const empty = el('div','status empty');
-      empty.append(icon('chat'), el('strong','',thread === GUESTBOOK ? '还没有留言' : '还没有评论'),
-        el('span','',thread === GUESTBOOK ? '最近在折腾什么项目？来聊两句吧。' : '有疑问或不同的做法？欢迎一起讨论。'));
+      empty.append(icon('chat'), el('strong','',thread === GUESTBOOK ? 'No messages yet' : 'No comments yet'),
+        el('span','',thread === GUESTBOOK ? 'What are you working on? Leave a note.' : 'Have a question or another approach? Join the discussion.'));
       messages.append(empty);
     }
     messages.append(...value.map(message));
@@ -118,7 +119,7 @@ async function comments(next = 1) {
     if (seq !== mySeq) return;
     if (next === 1) messages.replaceChildren();
     messages.querySelector('.load-error')?.remove();
-    messages.append(el('div','status load-error',err.message + ' 仍可通过上方按钮查看或回复。'));
+    messages.append(el('div','status load-error',err.message + ' You can still read and reply on GitHub.'));
   } finally {
     if (seq === mySeq) $('#refresh').disabled = $('#more').disabled = false;
   }
@@ -129,11 +130,11 @@ function discuss(number) {
   const general = number === GUESTBOOK;
   $('#discussion').hidden = false;
   $('#discussion').classList.toggle('guestbook',general);
-  $('#discussion-title').textContent = general ? '留言板' : '文章评论';
-  $('#invitation').textContent = general ? '用 GitHub 账号留言，回复会公开显示在这里。' : '登录 GitHub 后，可在这篇日志下公开回复。';
+  $('#discussion-title').textContent = general ? 'Guestbook' : 'Comments';
+  $('#invitation').textContent = general ? 'Sign in on GitHub to leave a public message here.' : 'Sign in on GitHub to leave a public comment on this post.';
   const go = $('#comment-link');
   go.href = WEB + '/issues/' + number + '#issuecomment-new';
-  go.replaceChildren(icon('chat'), general ? '去 GitHub 留言' : '去 GitHub 评论', icon('up'));
+  go.replaceChildren(icon('chat'), general ? 'Leave a message' : 'Comment on GitHub', icon('up'));
   comments();
 }
 
@@ -149,12 +150,12 @@ async function route() {
   $('#discussion').hidden = true;
   $('#journal-nav').setAttribute('aria-current',book ? 'false':'page');
   $('#book-nav').setAttribute('aria-current',book ? 'page':'false');
-  document.title = (book ? '留言板' : '技术日志') + ' · S1renn';
+  document.title = (book ? 'Guestbook' : 'Engineering notes') + ' · S1renn';
   if (hash !== '#log') window.scrollTo(0,0);
   if (book) return discuss(GUESTBOOK);
   const target = post ? $('#story') : list;
   if (!posts) {
-    target.replaceChildren(el('div','status','正在读取日志…'));
+    target.replaceChildren(el('div','status','Loading posts…'));
     try {
       loading ??= loadPosts().finally(() => {loading = null;});
       posts = await loading;
@@ -168,7 +169,7 @@ async function route() {
   if (post) {
     const issue = posts.find(i => i.number === number);
     if (!issue) {
-      target.replaceChildren(el('p','status','找不到这篇日志，可能已下架。'));
+      target.replaceChildren(el('p','status','This post is no longer available.'));
       return;
     }
     showArticle(issue);

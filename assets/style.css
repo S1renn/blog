@@ -53,7 +53,7 @@ h3 {font-size:18px}
 .kicker span {opacity:.55;margin:0 .2em}
 .hero h1 {font:700 clamp(56px,7vw,79px)/1.1 var(--mono);letter-spacing:-.085em;margin:13px 0 15px -.06em}
 .hero h1 span {color:var(--green)}
-.hero p {font-size:16px;color:var(--text);line-height:1.9}
+.hero p {max-width:415px;font-size:16px;color:var(--text);line-height:1.9}
 .toolbar {gap:14px;padding-bottom:17px}
 .toolbar h2 {display:flex;align-items:center;gap:12px}
 #count {font:13px var(--mono);color:var(--muted)}
@@ -65,7 +65,7 @@ h3 {font-size:18px}
 .search input {width:100%;padding:0}
 .search input::placeholder {color:var(--muted)}
 .filter {position:relative;flex-shrink:0}
-.filter select {padding:0 32px 0 12px;appearance:none;width:108px;text-overflow:ellipsis}
+.filter select {padding:0 32px 0 12px;appearance:none;width:146px;text-overflow:ellipsis}
 .filter option {background:var(--card)}
 .filter .icon {position:absolute;right:10px;pointer-events:none}
 #posts,.post-row,.message,.discussion-head {border-bottom:1px solid var(--line)}
@@ -117,6 +117,10 @@ h3 {font-size:18px}
 .empty .icon {font-size:30px;color:var(--green);margin-bottom:10px}
 .empty strong {color:var(--ink);font-size:18px}
 .comment-nav {margin-top:16px}
+@media(min-width:621px) and (max-width:740px) {
+  .toolbar h2 {font-size:21px}
+  .search {width:154px}
+}
 @media(max-width:740px) {
   .nav {gap:18px;height:68px}
   .hero {padding:36px 0;position:relative}
@@ -131,7 +135,7 @@ h3 {font-size:18px}
   .admin-link {padding:5px 9px;gap:4px}
   .brand {font-size:18px;gap:7px}
   .brand img {width:27px;height:27px}
-  .nav {gap:16px;font-size:14px}
+  .nav {gap:14px;font-size:14px}
   .hero img {position:absolute;top:33px;right:-2%;width:41%}
   .kicker {font-size:10px;letter-spacing:.07em}
   .hero h1 {font-size:clamp(44px,12vw,60px);margin:10px 0 18px}
@@ -151,9 +155,14 @@ h3 {font-size:18px}
   main {padding-bottom:38px}
   .back {margin:20px 0 28px}
 }
-@media(max-width:370px) {
-  .nav {gap:12px;font-size:13px}
-  .admin-link {font-size:13px}
+@media(max-width:385px) {
+  .nav {gap:10px;font-size:13px}
+  .brand {font-size:16px;gap:5px}
+  .brand img {width:23px;height:23px}
+  .admin-link {padding:5px 7px}
+  .filter select {width:129px;font-size:13px}
+  .search {padding-inline:7px;gap:4px}
+  .search input,.admin-link {font-size:13px}
   .admin-link .icon {display:none}
   .row-copy .tag {display:none}
 }

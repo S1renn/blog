@@ -1,112 +1,112 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; img-src 'self' https:; connect-src https://api.github.com; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<title>日志管理 · S1renn</title>
+<title>Post manager · S1renn</title>
 <link rel="icon" href="../assets/logo.svg">
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="stylesheet" href="./admin.css">
 <script type="module" src="./admin.js"></script>
 </head>
 <body>
-<nav class="wrap nav" aria-label="管理导航">
+<nav class="wrap nav" aria-label="Admin navigation">
   <a class="brand" href="../"><img width="31" height="31" src="../assets/logo.svg" alt="">S1renn</a>
-  <a href="../" class="back"><span data-icon="back"></span>访客首页</a>
-  <button type="button" class="admin-link" id="logout" hidden>退出登录</button>
+  <a href="../" class="back"><span data-icon="back"></span>Back to blog</a>
+  <button type="button" class="admin-link" id="logout" hidden>Sign out</button>
 </nav>
 <main class="wrap">
   <section id="signin">
     <div class="intro">
       <div class="kicker">S1RENN <span>/</span> STUDIO</div>
-      <h1>日志管理</h1>
-      <p>仅 S1renn 可以发布。<br>想交流或提问？欢迎去<a href="../#guestbook">留言板</a>。</p>
+      <h1>Post manager</h1>
+      <p>Only S1renn can publish posts.<br>Have a question? Sign the <a href="../#guestbook">guestbook</a>.</p>
       <div class="native">
-        <h2>用 GitHub 直接写</h2>
-        <p>登录 GitHub，把标题写成 <code>[分类] 标题</code>，正文可以直接拖入图片。保留 <code>post</code> 标签，点击 <b>Create</b> 即可发布。</p>
+        <h2>Write on GitHub</h2>
+        <p>Sign in to GitHub and use <code>[Category] Title</code> for the issue title. Drag images into the editor, keep the <code>post</code> label, and click <b>Create</b> to publish.</p>
         <div class="actions">
-          <a class="btn" id="native-new" target="_blank" rel="noopener noreferrer"><span data-icon="pen"></span>在 GitHub 写日志<span data-icon="up"></span></a>
-          <a class="text-btn" id="native-all" target="_blank" rel="noopener noreferrer">管理已有日志<span data-icon="up"></span></a>
+          <a class="btn" id="native-new" target="_blank" rel="noopener noreferrer"><span data-icon="pen"></span>New post on GitHub<span data-icon="up"></span></a>
+          <a class="text-btn" id="native-all" target="_blank" rel="noopener noreferrer">Manage posts<span data-icon="up"></span></a>
         </div>
       </div>
     </div>
     <div class="panel">
       <span class="tile"><span data-icon="lock"></span></span>
-      <h2>登录站内编辑器</h2>
-      <p>在本站写 Markdown、实时预览和管理文章。</p>
+      <h2>Sign in to the editor</h2>
+      <p>Write in Markdown, preview changes, and manage posts here.</p>
       <form id="login" autocomplete="off">
-        <label for="key">GitHub 细粒度令牌</label>
+        <label for="key">Fine-grained GitHub token</label>
         <input id="key" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none" required>
-        <button id="enter" type="submit" class="btn primary">登录并写作<span data-icon="right"></span></button>
+        <button id="enter" type="submit" class="btn primary">Sign in<span data-icon="right"></span></button>
       </form>
       <div id="login-result" class="error" role="alert"></div>
       <details>
-        <summary>第一次登录？如何取得令牌</summary>
+        <summary>How to create a token</summary>
         <ol>
-          <li>用 S1renn 打开<a href="https://github.com/settings/personal-access-tokens/new?name=S1renn+blog&amp;target_name=S1renn&amp;expires_in=30&amp;issues=write" target="_blank" rel="noopener noreferrer">GitHub 令牌设置 ↗</a>。</li>
-          <li>选 <b>Only select repositories</b>，仅勾选 <b>blog</b>。</li>
-          <li>在 Permissions 里仅添加 <b>Issues → Read and write</b>，保留默认的 Metadata 只读。</li>
-          <li>点击 <b>Generate token</b>。复制令牌并仅在自己的站点登录框中使用。不要发到聊天、文章或留言里。</li>
+          <li>Sign in as S1renn and open <a href="https://github.com/settings/personal-access-tokens/new?name=S1renn+blog&amp;target_name=S1renn&amp;expires_in=30&amp;issues=write" target="_blank" rel="noopener noreferrer">GitHub token settings <span data-icon="up"></span></a>.</li>
+          <li>Choose <b>Only select repositories</b> and select just <b>blog</b>.</li>
+          <li>Under Permissions, set <b>Issues</b> to <b>Read and write</b>. Keep the default read-only Metadata permission.</li>
+          <li>Click <b>Generate token</b> and paste it only into the sign-in field on your own site. Never share it in chats, posts, or comments.</li>
         </ol>
       </details>
-      <p class="hint">令牌只在本页内存中使用，仅发送给 GitHub API。刷新或离开后需重新登录。</p>
+      <p class="hint">This page keeps your token in memory and sends it only to the GitHub API. Refreshing or leaving signs you out.</p>
     </div>
   </section>
 
   <section id="studio" hidden>
     <div class="studio-title">
-      <div><div class="kicker">S1RENN <span>/</span> STUDIO</div><h1 id="mode">写日志</h1></div>
-      <button type="button" id="new" class="btn"><span data-icon="plus"></span>新建文章</button>
+      <div><div class="kicker">S1RENN <span>/</span> STUDIO</div><h1 id="mode">Write a post</h1></div>
+      <button type="button" id="new" class="btn"><span data-icon="plus"></span>New post</button>
     </div>
     <form id="compose">
       <fieldset id="fields">
         <div class="inputs">
-          <label>文章标题<input id="title" placeholder="给文章起个标题" required maxlength="180"></label>
-          <label>分类<input id="tag" placeholder="随笔" maxlength="30" list="tags"><datalist id="tags"></datalist></label>
+          <label>Title<input id="title" placeholder="Give your post a title" required maxlength="180"></label>
+          <label>Category<input id="tag" placeholder="Notes" maxlength="30" list="tags"><datalist id="tags"></datalist></label>
         </div>
         <div class="split">
           <section class="pane">
             <div class="tools">
               <b>Markdown</b>
-              <button type="button" id="bold" title="粗体" aria-label="粗体"><strong>B</strong></button>
-              <button type="button" id="code" title="代码块" aria-label="代码块"><span data-icon="code"></span></button>
-              <button type="button" id="image"><span data-icon="image"></span> 图片</button>
+              <button type="button" id="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+              <button type="button" id="code" title="Code block" aria-label="Code block"><span data-icon="code"></span></button>
+              <button type="button" id="image"><span data-icon="image"></span> Image</button>
             </div>
-            <textarea id="body" aria-label="正文" placeholder="写下今天的发现…" maxlength="65536" required></textarea>
+            <textarea id="body" aria-label="Post body" placeholder="What did you learn today?" maxlength="65536" required></textarea>
           </section>
           <section class="pane">
-            <div class="tools"><b>实时预览</b><span id="length"></span></div>
+            <div class="tools"><b>Live preview</b><span id="length"></span></div>
             <div class="preview"><h2 id="headline"></h2><div class="prose" id="preview"></div></div>
           </section>
         </div>
         <div class="actions save-bar">
-          <p class="hint">发布后正文和评论在 GitHub 公开。草稿仅保留在当前页面。</p>
-          <button class="btn primary" type="submit" id="save">发布文章</button>
+          <p class="hint">Published posts and comments are public on GitHub. Drafts only last until you leave this page.</p>
+          <button class="btn primary" type="submit" id="save">Publish post</button>
         </div>
       </fieldset>
     </form>
     <div id="result" role="status" aria-live="polite"></div>
     <div class="toolbar">
-      <h2>文章管理</h2>
-      <a class="text-btn" href="https://github.com/S1renn/blog/issues/1" target="_blank" rel="noopener noreferrer">管理留言板<span data-icon="up"></span></a>
+      <h2>Your posts</h2>
+      <a class="text-btn" href="https://github.com/S1renn/blog/issues/1" target="_blank" rel="noopener noreferrer">Manage guestbook<span data-icon="up"></span></a>
     </div>
     <div id="manage"></div>
-    <p class="hint">下架会保留 GitHub 上的公开原文与评论，随时可以恢复。要永久删除，请打开对应的 GitHub 页面，在侧栏选择 Delete issue。</p>
+    <p class="hint">Unpublishing hides a post from the blog. The original and its comments stay public on GitHub, and you can republish at any time. To delete a post permanently, open its GitHub issue and choose Delete issue in the sidebar.</p>
   </section>
 </main>
 <dialog id="picture">
-  <h2>插入图片</h2>
-  <p>粘贴图片地址或 GitHub 生成的图片代码。需要上传本地图片时，先把图片拖进<a href="https://github.com/S1renn/blog/issues/new" target="_blank" rel="noopener noreferrer">GitHub 编辑框 ↗</a>，等待上传完成，再复制生成的内容回来，无需提交那条 Issue。</p>
-  <input id="address" type="text" aria-label="图片地址或代码" placeholder="https://… 或 ![说明](…)" autocomplete="off">
+  <h2>Insert image</h2>
+  <p>Paste an image URL or the image markup from GitHub. To upload a local file, drag it into the <a href="https://github.com/S1renn/blog/issues/new" target="_blank" rel="noopener noreferrer">GitHub editor <span data-icon="up"></span></a>. Once the upload finishes, copy the generated markup here. You can close the draft issue without submitting it.</p>
+  <input id="address" type="text" aria-label="Image URL or markup" placeholder="https://… or ![Alt text](…)" autocomplete="off">
   <div class="error" id="image-error" role="alert"></div>
   <div class="actions">
-    <button type="button" class="btn" id="cancel">取消</button>
-    <button type="button" class="btn primary" id="insert">插入图片</button>
+    <button type="button" class="btn" id="cancel">Cancel</button>
+    <button type="button" class="btn primary" id="insert">Insert image</button>
   </div>
 </dialog>
-<footer class="wrap foot"><span>© S1renn</span><a href="../#guestbook">留言板<span data-icon="up"></span></a></footer>
+<footer class="wrap foot"><span>© S1renn</span><a href="../#guestbook">Guestbook<span data-icon="up"></span></a></footer>
 </body>
 </html>

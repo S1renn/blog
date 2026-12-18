@@ -2,7 +2,7 @@
 h1 {font-size:clamp(28px,4.8vw,38px);margin-top:8px}
 p,ol {color:var(--muted);font-size:15px;line-height:1.9}
 p a,li a,summary {color:var(--green);cursor:pointer;font-weight:600}
-p a,li a {margin-inline:3px;text-decoration:underline;text-underline-offset:2px}
+p a,li a {text-decoration:underline;text-underline-offset:2px}
 code {color:var(--text);font:14px var(--mono);background:var(--soft);padding:2px 4px;border-radius:4px}
 #signin {display:grid;grid-template-columns:1fr 1.12fr;align-items:start;gap:9%;padding:76px 2% 20px}
 .intro {padding-top:12px}
@@ -43,7 +43,7 @@ textarea {font:15px/1.8 var(--mono)}
 #save {min-width:122px}
 #result {font-size:15px;margin-top:14px;color:var(--green)}
 #result a {text-decoration:underline}
-.toolbar {margin-top:46px;border-bottom:1px solid var(--line);flex-direction:row;align-items:center}
+.toolbar {flex-wrap:wrap;margin-top:46px;border-bottom:1px solid var(--line);flex-direction:row;align-items:center}
 .item {padding:19px 0;border-bottom:1px solid var(--line)}
 .item h3 {font-size:16px;margin-right:auto;flex:1}
 .item h3 span {margin-right:9px}
@@ -70,4 +70,9 @@ dialog .actions {margin-top:18px;justify-content:flex-end}
   .item {align-items:start;flex-direction:column}
   textarea {font-size:16px}
   .nav .back {font-size:13px}
+  .studio-title {gap:12px}
+  .item h3 {overflow-wrap:anywhere;width:100%}
+  .tools {gap:10px}
+  #length {font-size:12px}
+  .save-bar p {line-height:1.65}
 }
