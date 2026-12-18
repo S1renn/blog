@@ -1,75 +1,62 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'self'; style-src 'self'; img-src https: 'self'; connect-src https://api.github.com; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="S1renn 的技术日志。写点代码，看看波形，记录数字电路、嵌入式和桌面小玩具。">
 <title>S1renn · 技术日志</title>
-<style>
-:root{--ink:#172b32;--dim:#566e74;--line:#d7e1df;--green:#067969;--paper:#f9faf6}
-@media(prefers-color-scheme:dark){:root{--ink:#e0efeb;--dim:#a6bcbe;--line:#344748;--green:#6cdac0;--paper:#132124}}
-body{margin:auto;width:min(88%,860px);background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,sans-serif}
-nav,header,footer,summary{display:flex;align-items:center;gap:24px}
-nav,footer{padding:24px 0;font:14px monospace;color:var(--dim)}
-nav strong{margin-right:auto;color:var(--ink);font-size:19px}
-a{color:inherit;text-decoration:none}a:hover,summary:hover,em,b,small{color:var(--green)}
-header{justify-content:space-between;padding:68px 0}
-svg{width:37%;color:var(--green)}
-h1{font:700 clamp(54px,8vw,80px)/1.1 monospace;letter-spacing:-.07em;margin:12px 0}
-em{font-style:normal}
-small{font:12px monospace;letter-spacing:.15em}
-p,footer{color:var(--dim)}
-h2{font-size:21px}
-details,footer{border-top:1px solid var(--line)}
-summary{padding:24px 0;cursor:pointer;list-style:none;font-weight:600;font-size:18px}
-summary::-webkit-details-marker{display:none}
-summary:after{content:'+';font:22px monospace;color:var(--green)}
-details[open] summary:after{content:'−'}
-span{font:13px monospace;color:var(--dim);margin-left:auto}
-article{max-width:650px;padding-bottom:25px}
-pre{padding:16px;background:#183338;color:#b7f5df;overflow:auto;border-radius:8px}
-footer{justify-content:space-between}
-@media(max-width:650px){header{display:block;padding:36px 0}svg{width:220px;display:block;margin:auto}summary,nav{gap:12px}summary{font-size:16px}span{font-size:11px}}
-</style>
-<nav id="top"><strong><b>&gt;_</b> S1renn</strong><a href="#log">日志</a><a href="https://github.com/S1renn">GitHub ↗</a></nav>
-<header><div><small>HARDWARE / SOFTWARE</small><h1>S1renn<em>.</em></h1><p>写点代码，看看波形。<br>这里记录数字电路、嵌入式和桌面小玩具。</p></div>
-<svg viewBox="0 0 300 174" aria-hidden="true">
-<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="currentColor" opacity=".32"/></pattern></defs>
-<rect width="300" height="174" fill="url(#dots)"/>
-<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
-<path d="M6 66H30V42H54V66H78V42H102V66H126V42H150V66H174V42H198V66H222V42H246V66H270V42H294"/>
-<path d="M6 126H78V102H126V126H174V102H270V126H294" stroke="var(--ink)"/>
-<path d="M174 12V158" stroke="#e57e45" stroke-dasharray="4 4"/></g>
-<circle cx="174" cy="102" r="5" fill="#e57e45"/></svg></header>
-<main id="log"><h2>技术日志</h2>
-<details><summary>两个寄存器，差一拍<span>Verilog</span></summary>
-<article>把输入送进两个串联的寄存器。假设 a 和 b 初始都为 0，在第一个上升沿前把 d 拉高并保持。
-<pre>always @(posedge clk) begin
-    a &lt;= d;
-    b &lt;= a;
-end</pre>
-<p>第一个上升沿过后，a 是 1，b 还是 0。非阻塞赋值先计算右侧的值，再统一更新寄存器，所以 b 采到的是更新前的 a。第二个上升沿过后，b 才变成 1。</p>
-看仿真波形时，把游标放在第二个上升沿，向左看 a，向右看 b。交换两行赋值的顺序再跑一次，波形依旧相同。</article></details>
-<details><summary>计时器回绕了，怎么判断超时？<span>C</span></summary>
-<article>32 位毫秒计数器大约每 49.7 天归零一次。要等 20 毫秒，直接比较 now 和 start + 20，截止时间可能已经绕到零附近。
-<pre>#include &lt;stdint.h&gt;
-int expired(uint32_t now, uint32_t start) {
-    return (uint32_t)(now - start) &gt;= 20u;
-}</pre>
-<p>试着让 start 等于 0xfffffff0，now 等于 0x00000004。走到零用了 16 毫秒，再走 4 毫秒，差值恰好是 20。</p>
-这种写法要求在计数器绕满一整圈之前检查到超时。只看两个读数，无法知道中间多走了几圈。</article></details>
-<details><summary>让桌宠走得一样快<span>Python</span></summary>
-<article>每帧移动 2 像素，刷新率从 60 帧掉到 30 帧，桌宠的步速也跟着减半。可以把速度写成每秒 120 像素，按两帧之间实际经过的时间来计算位移。
-<pre>from time import monotonic
-
-x, last = 0.0, monotonic()
-
-def tick():
-    global x, last
-    now = monotonic()
-    x += 120 * (now - last)
-    last = now
-    return round(x)</pre>
-<p>让界面定时器调用 tick，把返回值作为横坐标。保留浮点数 x，只在绘制时取整，这样不足一个像素的位移也能积累下来。</p>
-把回调间隔从 16 毫秒改成 33 毫秒。画面会少几帧，但走过 600 像素仍然大约需要 5 秒。</article></details>
+<link rel="icon" href="./assets/logo.svg">
+<link rel="stylesheet" href="./assets/style.css">
+<script type="module" src="./assets/blog.js"></script>
+</head>
+<body>
+<nav class="wrap nav" id="top" aria-label="主导航">
+  <a class="brand" href="#home"><img width="31" height="31" src="./assets/logo.svg" alt="">S1renn</a>
+  <a id="journal-nav" href="#log" aria-current="page">日志</a>
+  <a id="book-nav" href="#guestbook">留言板</a>
+  <a href="https://github.com/S1renn" class="github" aria-label="GitHub 主页" target="_blank" rel="noopener noreferrer">GitHub <span data-icon="up"></span></a>
+  <a href="./admin/" class="admin-link"><span data-icon="lock"></span>管理</a>
+</nav>
+<main class="wrap">
+  <div id="home">
+    <header class="hero">
+      <div>
+        <div class="kicker">HARDWARE <span>/</span> SOFTWARE</div>
+        <h1>S1renn<span>.</span></h1>
+        <p>写点代码，看看波形。<br>这里记录数字电路、嵌入式和桌面小玩具。</p>
+      </div>
+      <img src="./assets/circuit.svg" alt="" width="460" height="238">
+    </header>
+    <section id="log">
+      <div class="toolbar">
+        <h2>技术日志 <span id="count"></span></h2>
+        <div class="filters">
+          <label class="field search"><span data-icon="search"></span><input id="search" type="search" aria-label="搜索日志" placeholder="搜索日志…" autocomplete="off"></label>
+          <label class="field filter"><select id="category" aria-label="按分类筛选"><option value="">全部分类</option></select><span data-icon="down"></span></label>
+        </div>
+      </div>
+      <div id="posts" aria-live="polite"><div class="status">正在读取日志…</div></div>
+      <noscript>请启用 JavaScript，或<a href="https://github.com/S1renn/blog/issues?q=is%3Aissue+is%3Aopen+author%3AS1renn+label%3Apost">直接在 GitHub 阅读日志</a>。</noscript>
+    </section>
+  </div>
+  <section id="reading" class="reading" hidden>
+    <a class="back" href="#log"><span data-icon="back"></span>返回日志</a>
+    <div id="story"></div>
+  </section>
+  <section id="discussion" class="reading" hidden>
+    <header class="discussion-head">
+      <div><h2 id="discussion-title">留言板</h2><p id="invitation"></p></div>
+      <a id="comment-link" class="btn primary" target="_blank" rel="noopener noreferrer"></a>
+    </header>
+    <div id="messages" aria-live="polite"></div>
+    <div class="comment-nav">
+      <button class="text-btn" id="refresh" type="button"><span data-icon="refresh"></span>刷新留言</button>
+      <button class="text-btn" id="more" type="button" hidden>更多留言 ↓</button>
+    </div>
+  </section>
 </main>
-<footer>© S1renn<a href="#top">回到顶部 ↑</a></footer>
+<footer class="wrap foot"><span>© S1renn</span><a href="https://github.com/S1renn/blog" target="_blank" rel="noopener noreferrer">GitHub <span data-icon="up"></span></a></footer>
+</body>
 </html>
